@@ -1,0 +1,716 @@
+================================================================================
+                    RESTAURANT BACKEND API DOCUMENTATION
+================================================================================
+
+Base URL: http://127.0.0.1:8000/api
+Authentication: JWT Bearer Token (where required)
+
+================================================================================
+                                PUBLIC ENDPOINTS
+================================================================================
+
+1. USER REGISTRATION
+   POST /api/register   
+   Parameters:
+   {
+  "name": "Abderrazzaqq",
+  "email": "abderrazzaqq@gmail.com",
+  "password": "123456789",
+  "password_confirmation": "123456789"
+  }
+   Response
+   {
+    "message": "Registered successfully. A verification code has been emailed to you."
+  }
+
+2 . VerifyEmailCode
+   POST /api/verify-email-code
+   {
+  "email": "abderrazzaqq@gmail.com",
+  "code": "534255"
+}
+
+responses
+{
+    "message": "Email verified successfully.",
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vcmVzdGF1cmFudC5sb2NhbC9hcGkvdmVyaWZ5LWVtYWlsLWNvZGUiLCJpYXQiOjE3NTk1OTA0OTgsImV4cCI6MTc1OTU5NDA5OCwibmJmIjoxNzU5NTkwNDk4LCJqdGkiOiJRM2dJYnc5aHNNUm5iTVlKIiwic3ViIjoiNSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.9dRlLGqS0lIOLam8CHt7_4tn09MW9WgGuVb1A-Ms3qA"
+}
+
+
+3. USER LOGIN
+   POST /api/login
+   
+   Parameters:
+   - email (required, string, email): User email address
+   - password (required, string): User password
+   
+   Response
+   {
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vcmVzdGF1cmFudC5sb2NhbC9hcGkvbG9naW4iLCJpYXQiOjE3NTk1OTA1NTUsImV4cCI6MTc1OTU5NDE1NSwibmJmIjoxNzU5NTkwNTU1LCJqdGkiOiJMa3VrQzhIZzc2QVRmSnJnIiwic3ViIjoiNSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.pBTDeBDx1jWvGEDh7MgvEOtOtspZ4eXgiA6C2VgaC_4"
+}
+
+3. TOKEN REFRESH
+   POST /api/refresh   
+   Parameters:
+   - token (required, string): Current JWT token
+   
+   Response
+   {
+     "success": true,
+     "token": "new_jwt_token_here"
+   }
+
+4. EMAIL VERIFICATION
+   POST /api/verify-email-code
+   
+   Parameters:
+   - email (required, string, email): User email address
+   - code (required, string): Verification code
+   
+   Response: 200 OK
+   {
+     "message": "Email verified successfully"
+     "token": "new_jwt_token_here"
+   }
+
+5. RESEND EMAIL CODE
+   POST /api/resend-email-code
+   Rate Limit: 3 requests per minute
+   
+   Parameters:
+   - email (required, string, email): User email address
+   
+   Response
+   {
+     "message": "Verification code sent"
+   }
+
+6. FORGOT PASSWORD
+   POST /api/forgot-password
+   Rate Limit: 3 requests per minute
+   
+   Parameters:
+   - email (required, string, email): User email address
+   
+   Response
+   {
+     "message": "Reset code sent to email"
+   }
+
+6. RESET PASSWORD
+   POST /api/reset-password
+   Rate Limit: 3 requests per minute
+   
+   Parameters:
+   - email (required, string, email): User email address
+   - code (required, string): Reset code
+   - password (required, string, min:6): New password
+   
+   Response: 200 OK
+   {
+     "message": "Password updated successfully.",
+     "token": "jwt_token_here"
+   }
+
+
+================================================================================
+                            PROTECTED USER ENDPOINTS
+================================================================================
+Authentication Required: Bearer Token
+All endpoints below require: Authorization: Bearer {jwt_token}
+
+9. PROFILE MANAGEMENT
+
+   9.1 GET USER PROFILE
+       GET /api/profile
+       
+       Response: 200 OK
+       {
+    "id": 5,
+    "user_id": 5,
+    "name": "Abderrazzaqq",
+    "phone": null,
+    "address": null,
+    "avatar": null,
+    "created_at": "2025-10-04T15:07:46.000000Z",
+    "updated_at": "2025-10-04T15:07:46.000000Z"
+}
+
+ 
+   9.3 UPDATE USER PROFILE
+       PATCH /api/profile
+       Content-Type: application/json
+       
+       Parameters:
+       - name (optional, string, max:255): User full name
+       - phone (optional, string, max:20): Phone number
+       - address (optional, string, max:500): User address
+       - avatar (optional, string, url): Avatar image URL
+       
+       Response: 200 OK
+       {
+    "id": 5,
+    "user_id": 5,
+    "name": "Zouhair Abd Errazzaq",
+    "phone": "+212612345678",
+    "address": "Rabat, Maroc",
+    "avatar": "yourimage.png",
+    "created_at": "2025-10-04T15:07:46.000000Z",
+    "updated_at": "2025-10-04T15:44:45.000000Z"
+}
+
+   9.4 DELETE USER PROFILE
+       DELETE /api/profile
+       
+       Response: 200 OK
+       {
+         "message": "Profile deleted successfully"
+       }
+
+10. PRODUCT MANAGEMENT
+
+    10.1 GET ALL PRODUCTS
+        GET /api/products
+        
+        Query Parameters:
+        - search (optional, string): Search by name or description
+        - category (optional, string): Filter by category
+        - min_price (optional, numeric): Minimum price filter
+        - max_price (optional, numeric): Maximum price filter
+        
+        Response: 200 OK
+        [
+          {
+            "id": 1,
+            "name": "Pizza Margherita",
+            "description": "Classic pizza with tomato and mozzarella",
+            "price": 12.99,
+            "category": "Pizza",
+            "is_available": true,
+            "image": "image_url"
+          }
+        ]
+
+    10.2 GET SINGLE PRODUCT
+        GET /api/products/{id}
+        
+        Parameters:
+        - id (required, integer): Product ID
+        
+        Response: 200 OK
+        {
+          "id": 1,
+          "name": "Pizza Margherita",
+          "description": "Classic pizza with tomato and mozzarella",
+          "price": 12.99,
+          "category": "Pizza",
+          "is_available": true,
+          "image": "image_url"
+        }
+
+11. ORDER MANAGEMENT
+
+    11.1 GET USER ORDERS
+        GET /api/orders
+        
+        Response: 200 OK
+        [
+          {
+            "id": 1,
+            "user_id": 1,
+            "total_price": 25.98,
+            "status": "pending",
+            "created_at": "2025-01-01T10:00:00Z",
+            "items": [
+              {
+                "id": 1,
+                "product_id": 1,
+                "quantity": 2,
+                "price": 12.99,
+                "product": {
+                  "name": "Pizza Margherita",
+                  "image": "image_url"
+                }
+              }
+            ]
+          }
+        ]
+
+    11.2 GET SINGLE ORDER
+        GET /api/orders/{id}
+        
+        Parameters:
+        - id (required, integer): Order ID
+        
+        Response: 200 OK
+        {
+          "id": 1,
+          "user_id": 1,
+          "total_price": 25.98,
+          "status": "pending",
+          "created_at": "2025-01-01T10:00:00Z",
+          "items": [...]
+        }
+
+    11.3 CREATE ORDER
+        POST /api/orders
+        Content-Type: application/json
+        
+        Parameters:
+        - items (required, array): Array of order items
+          - product_id (required, integer): Product ID
+          - quantity (required, integer, min:1): Quantity
+          - price (required, numeric): Price per item
+        
+        Example:
+        {
+          "items": [
+            {
+              "product_id": 1,
+              "quantity": 2,
+              "price": 12.99
+            },
+            {
+              "product_id": 2,
+              "quantity": 1,
+              "price": 8.99
+            }
+          ]
+        }
+        
+        Response: 201 Created
+        {
+          "message": "Order created successfully",
+          "order": {...}
+        }
+
+    11.4 UPDATE ORDER
+        PATCH /api/orders/{id}
+        Content-Type: application/json
+        
+        Parameters:
+        - id (required, integer): Order ID
+        - status (optional, string): Order status
+          - Values: pending, confirmed, preparing, ready, delivered, cancelled
+        
+        Response: 200 OK
+        {
+          "message": "Order updated successfully",
+          "order": {...}
+        }
+
+    11.5 DELETE ORDER
+        DELETE /api/orders/{id}
+        
+        Parameters:
+        - id (required, integer): Order ID
+        
+        Response: 200 OK
+        {
+          "message": "Order deleted successfully"
+        }
+
+================================================================================
+                            ADMIN ENDPOINTS
+================================================================================
+Authentication Required: Bearer Token + Admin Role
+All endpoints below require: Authorization: Bearer {jwt_token}
+Admin role required for all admin endpoints
+
+12. ADMIN USER MANAGEMENT
+
+    12.1 GET ALL USERS
+        GET /api/admin/users
+        
+        Query Parameters:
+        - search (optional, string): Search by name or email
+        - role (optional, string): Filter by role (user, admin)
+        - verified (optional, boolean): Filter by verification status
+        - per_page (optional, integer): Items per page (default: 15)
+        
+        Response: 200 OK
+        {
+          "data": [...],
+          "current_page": 1,
+          "per_page": 15,
+          "total": 100
+        }
+
+     12.2 CREATE USER
+         POST /api/admin/users
+         Content-Type: application/json
+         
+         Parameters:
+         - name (required, string, max:255): User full name
+         - email (required, string, email): User email address (must be unique)
+         - password (required, string, min:6): User password
+         - role (required, string): User role (user, admin)
+         - auto_verify (optional, boolean): Auto-verify email (default: false)
+         
+         Example Request:
+         {
+           "name": "John Admin",
+           "email": "admin@example.com",
+           "password": "password123",
+           "role": "admin",
+           "auto_verify": true
+         }
+         
+         Response: 201 Created
+         {
+           "message": "User created successfully.",
+           "user": {
+             "id": 1,
+             "email": "admin@example.com",
+             "role": "admin",
+             "email_verified_at": "2025-01-01T10:00:00Z",
+             "profile": {
+               "name": "John Admin",
+               "phone": null,
+               "address": null,
+               "avatar": null
+             }
+           }
+         }
+
+     12.3 GET SINGLE USER
+        GET /api/admin/users/{id}
+        
+        Parameters:
+        - id (required, integer): User ID
+        
+        Response: 200 OK
+        {
+          "id": 1,
+          "email": "user@example.com",
+          "role": "user",
+          "email_verified_at": "2025-01-01T10:00:00Z",
+          "profile": {...}
+        }
+
+     12.4 UPDATE USER
+        PATCH /api/admin/users/{id}
+        Content-Type: application/json
+        
+        Parameters:
+        - id (required, integer): User ID
+        - role (optional, string): User role (user, admin)
+        - email_verified_at (optional, datetime): Email verification date
+        
+        Response: 200 OK
+        {
+          "message": "User updated successfully",
+          "user": {...}
+        }
+
+     12.5 DELETE USER
+        DELETE /api/admin/users/{id}
+        
+        Parameters:
+        - id (required, integer): User ID
+        
+        Response: 200 OK
+        {
+          "message": "User deleted successfully"
+        }
+
+13. ADMIN PRODUCT MANAGEMENT
+
+    13.1 GET ALL PRODUCTS
+        GET /api/admin/products
+        
+        Query Parameters:
+        - search (optional, string): Search by name or description
+        - category (optional, string): Filter by category
+        - min_price (optional, numeric): Minimum price filter
+        - max_price (optional, numeric): Maximum price filter
+        - per_page (optional, integer): Items per page (default: 15)
+        
+        Response: 200 OK
+        {
+          "data": [...],
+          "current_page": 1,
+          "per_page": 15,
+          "total": 50
+        }
+
+    13.2 GET SINGLE PRODUCT
+        GET /api/admin/products/{id}
+        
+        Parameters:
+        - id (required, integer): Product ID
+        
+        Response: 200 OK
+        {
+          "id": 1,
+          "name": "Pizza Margherita",
+          "description": "Classic pizza",
+          "price": 12.99,
+          "category": "Pizza",
+          "is_available": true,
+          "image": "image_url"
+        }
+
+    13.3 CREATE PRODUCT
+        POST /api/admin/products
+        Content-Type: application/json
+        
+        Parameters:
+        - name (required, string, max:255): Product name
+        - description (optional, string): Product description
+        - price (required, numeric, min:0): Product price
+        - category (required, string, max:100): Product category
+        - image_url (optional, string, url): Product image URL
+        - is_available (optional, boolean): Product availability
+        
+        Response: 201 Created
+        {
+          "message": "Product created successfully",
+          "product": {...}
+        }
+
+    13.4 UPDATE PRODUCT
+        PATCH /api/admin/products/{id}
+        Content-Type: application/json
+        
+        Parameters:
+        - id (required, integer): Product ID
+        - name (optional, string, max:255): Product name
+        - description (optional, string): Product description
+        - price (optional, numeric, min:0): Product price
+        - category (optional, string, max:100): Product category
+        - image_url (optional, string, url): Product image URL
+        - is_available (optional, boolean): Product availability
+        
+        Response: 200 OK
+        {
+          "message": "Product updated successfully",
+          "product": {...}
+        }
+
+    13.5 DELETE PRODUCT
+        DELETE /api/admin/products/{id}
+        
+        Parameters:
+        - id (required, integer): Product ID
+        
+        Response: 200 OK
+        {
+          "message": "Product deleted successfully"
+        }
+
+14. ADMIN ORDER MANAGEMENT
+
+    14.1 GET ALL ORDERS
+        GET /api/admin/orders
+        
+        Query Parameters:
+        - user_id (optional, integer): Filter by user ID
+        - user_email (optional, string): Filter by user email
+        - product_id (optional, integer): Filter by product ID
+        - product_name (optional, string): Filter by product name
+        - status (optional, string): Filter by order status
+        - date_from (optional, date): Filter from date
+        - date_to (optional, date): Filter to date
+        - min_total (optional, numeric): Minimum total price
+        - max_total (optional, numeric): Maximum total price
+        - search (optional, string): Search by order ID, user name, or email
+        - sort_by (optional, string): Sort field (created_at, total_price, status)
+        - sort_order (optional, string): Sort direction (asc, desc)
+        - per_page (optional, integer): Items per page (default: 15)
+        
+        Response: 200 OK
+        {
+          "data": [...],
+          "current_page": 1,
+          "per_page": 15,
+          "total": 200
+        }
+
+    14.2 GET SINGLE ORDER
+        GET /api/admin/orders/{id}
+        
+        Parameters:
+        - id (required, integer): Order ID
+        
+        Response: 200 OK
+        {
+          "id": 1,
+          "user_id": 1,
+          "total_price": 25.98,
+          "status": "pending",
+          "created_at": "2025-01-01T10:00:00Z",
+          "user": {
+            "id": 1,
+            "email": "user@example.com",
+            "profile": {...}
+          },
+          "items": [
+            {
+              "id": 1,
+              "product_id": 1,
+              "quantity": 2,
+              "price": 12.99,
+              "product": {...}
+            }
+          ]
+        }
+
+    14.3 UPDATE ORDER
+        PATCH /api/admin/orders/{id}
+        Content-Type: application/json
+        
+        Parameters:
+        - id (required, integer): Order ID
+        - status (optional, string): Order status
+          - Values: pending, confirmed, preparing, ready, delivered, cancelled
+        - total_price (optional, numeric, min:0): Order total price
+        
+        Response: 200 OK
+        {
+          "message": "Order updated successfully",
+          "order": {...}
+        }
+
+    14.4 GET ORDER STATISTICS
+        GET /api/admin/orders-statistics
+        
+        Query Parameters:
+        - date_from (optional, date): Filter from date
+        - date_to (optional, date): Filter to date
+        
+        Response: 200 OK
+        {
+          "total_orders": 150,
+          "total_revenue": 12500.50,
+          "pending_orders": 12,
+          "completed_orders": 120,
+          "cancelled_orders": 8,
+          "average_order_value": 83.34,
+          "orders_by_status": {
+            "pending": 12,
+            "confirmed": 25,
+            "preparing": 15,
+            "ready": 8,
+            "delivered": 120,
+            "cancelled": 8
+          }
+        }
+
+    14.5 GET USERS FOR FILTERING
+        GET /api/admin/orders-users
+        
+        Response: 200 OK
+        [
+          {
+            "id": 1,
+            "email": "user@example.com",
+            "name": "John Doe",
+            "created_at": "2025-01-01T10:00:00Z"
+          }
+        ]
+
+    14.6 GET PRODUCTS FOR FILTERING
+        GET /api/admin/orders-products
+        
+        Response: 200 OK
+        [
+          {
+            "id": 1,
+            "name": "Pizza Margherita",
+            "category": "Pizza",
+            "price": 12.99
+          }
+        ]
+
+================================================================================
+                                ERROR RESPONSES
+================================================================================
+
+All endpoints return consistent error responses:
+
+401 Unauthorized:
+{
+  "success": false,
+  "message": "Authentication required. Please provide a valid token.",
+  "error": "Unauthenticated",
+  "code": "auth_required"
+}
+
+422 Validation Error:
+{
+  "success": false,
+  "message": "Validation failed. Please check your input data.",
+  "errors": {
+    "field_name": ["Error message"]
+  }
+}
+
+404 Not Found:
+{
+  "success": false,
+  "message": "The requested resource was not found.",
+  "error": "Not Found"
+}
+
+405 Method Not Allowed:
+{
+  "success": false,
+  "message": "The HTTP method is not allowed for this endpoint.",
+  "error": "Method Not Allowed"
+}
+
+================================================================================
+                                AUTHENTICATION
+================================================================================
+
+1. Register or Login to get JWT token
+2. Include token in Authorization header:
+   Authorization: Bearer {jwt_token}
+3. Token expires - use refresh endpoint to get new token
+4. Admin endpoints require admin role
+
+================================================================================
+                                RATE LIMITING
+================================================================================
+
+- Email verification: 3 requests per minute
+- Password reset: 3 requests per minute
+- Reset code verification: 6 requests per minute
+- All other endpoints: Standard API rate limiting
+
+================================================================================
+                                PAGINATION
+================================================================================
+
+Most list endpoints support pagination:
+- per_page: Number of items per page (default: 15)
+- page: Page number (default: 1)
+
+Response format:
+{
+  "data": [...],
+  "current_page": 1,
+  "per_page": 15,
+  "total": 100,
+  "last_page": 7,
+  "from": 1,
+  "to": 15
+}
+
+================================================================================
+                                STATUS CODES
+================================================================================
+
+200 OK - Success
+201 Created - Resource created successfully
+400 Bad Request - Invalid request
+401 Unauthorized - Authentication required
+403 Forbidden - Access denied
+404 Not Found - Resource not found
+405 Method Not Allowed - Invalid HTTP method
+422 Unprocessable Entity - Validation error
+429 Too Many Requests - Rate limit exceeded
+500 Internal Server Error - Server error
+
+================================================================================
